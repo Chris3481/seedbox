@@ -9,23 +9,23 @@ services:
       - NET_ADMIN
     devices:
       - /dev/net/tun:/dev/net/tun
+    extra_hosts:
+      # flood and rtorrent share this container network
+      - "rtorrent:127.0.0.1"
     ports:
       # openvpn port
       - "1194:1194/udp"
       # Flood
-      - ${FLOOD_PORT}:${FLOOD_PORT}
+      - "${FLOOD_PORT:-3000}:3000"
       # rtorrent
-      - "16891:16891"
       - ${RTORRENT_PEER_PORT}:${RTORRENT_PEER_PORT}
-      - ${RTORRENT_DHT_PORT}:${RTORRENT_DHT_PORT}
-      # qBittorrent
-      - ${QBITTOTTENT_PEER_PORT}:${QBITTOTTENT_PEER_PORT}
+      - ${RTORRENT_DHT_PORT}:${RTORRENT_DHT_PORT}/udp
     volumes:
       - ${BASE_PATH}/vpn:/gluetun
     environment:
       - VPN_SERVICE_PROVIDER=custom
       - OPENVPN_CUSTOM_CONFIG=/gluetun/raspberry.ovpn
       - FIREWALL=on
-      - FIREWALL_VPN_INPUT_PORTS=3000,${RTORRENT_PEER_PORT},${RTORRENT_DHT_PORT},${QBITTOTTENT_PEER_PORT}
+      - FIREWALL_VPN_INPUT_PORTS=${RTORRENT_PEER_PORT},${RTORRENT_DHT_PORT}
       - FIREWALL_DEBUG=on
       - TZ=${TIMEZONE}

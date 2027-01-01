@@ -16,7 +16,7 @@ Includes [flood modern UI](https://flood.js.org/)  for torrent management. Enjoy
 
 It's important to be able to share files you download in order to have a good ratio on your favorite torrent tracker.
 
-Choose between **rTorrent** and **qBittorrent** client
+Torrents are managed by **rTorrent**
 
 #### **Open vpn support**
 
@@ -48,6 +48,12 @@ Mount your seedbox download folder on any Windows or Linux computer
 
 Access flood interface on `http://<server-ip>:3000` 
 
+The flood account is created on the first start, when `data/flood` is empty. Changing `FLOOD_ADMIN_*` afterwards has no effect on an existing account.
+
+### ⬆️ Update
+
+Run `git pull && ./seedbox.sh update` to download the latest images and recreate the containers
+
 
 ---
 
@@ -59,10 +65,10 @@ Access flood interface on `http://<server-ip>:3000`
 | GROUP_ID               | Host group ID.<br> You can find if with the command `id -g` |         1000 |
 | TIMEZONE               | Your timezone.<br>                                          | Europe/Paris |
 | ENABLE_VPN             | Use openVpn tunnel.<br> requires installation step 3        |        false |
-| TORRENT_CLIENT         | Choose torrent client rtorrent                              |     rtorrent |
+| TORRENT_CLIENT         | Torrent client, only `rtorrent` is supported                |     rtorrent |
 | FLOOD_PORT             | Port to access flood interface                              |         3000 |
-| FLOOD_ADMIN_USERNAME   | flood admin user name                                       |              |
-| FLOOD_ADMIN_PASSWORD   | flood password admin password                               |              |
+| FLOOD_ADMIN_USERNAME   | First flood user name, required                             |              |
+| FLOOD_ADMIN_PASSWORD   | First flood user password, required                         |              |
 | RTORRENT_PEER_PORT     | Rtorrent port used for peer connexions                      |        50000 |
 | RTORRENT_DHT_PORT      | Rtorrent port used for DHT                                  |         6882 |
 | WEB_BROWSER_PORT       | Port to access web file browser                             |         8080 |

@@ -14,12 +14,6 @@ RUN apt-get install -y nodejs git jq && rm -rf /var/lib/apt/lists/*
 # install flood (version spécifique)
 RUN npm install --global flood@4.13.0
 
-# Create the database directory if it doesn't exist
-RUN mkdir -p /data/flood/db
-
-# Copy the users.db file into the container
-COPY ./users.db /data/flood/db
-
 # Copy the entrypoint.sh script into the container
 COPY ./entrypoint.sh /usr/local/bin/entrypoint.sh
 

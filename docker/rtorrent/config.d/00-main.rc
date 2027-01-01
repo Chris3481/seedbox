@@ -20,7 +20,7 @@ execute.throw = sh, -c, (cat,\
     "\"",(cfg.watch),"/start\" ")
 
 
-## Listening port for incoming peer traffic (fixed; you can also randomize it)
+## Listening port for incoming peer traffic (overridden by RTORRENT_PEER_PORT in start.sh)
 network.port_range.set = 50000-50000
 network.port_random.set = no
 

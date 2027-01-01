@@ -1,19 +1,33 @@
 #!/bin/bash
 
-rm -rf /srv/rtorrent/.session/rtorrent.pid
-rm -rf /srv/rtorrent/.session/rtorrent.lock
+rm -f /srv/rtorrent/.session/rtorrent.pid
+rm -f /srv/rtorrent/.session/rtorrent.lock
 
-if [ $ENABLE_VPN == 'true' ]; then
+PEER_PORT="${RTORRENT_PEER_PORT:-50000}"
+DHT_PORT="${RTORRENT_DHT_PORT:-6882}"
 
-  while ! ifconfig -s | grep tun0; do
-      echo "Waiting for vpn connexion"
-      sleep 1
+if [ "$ENABLE_VPN" == "true" ]; then
+  while ! grep -q 'tun0:' /proc/net/dev; do
+    echo "Waiting for vpn connexion"
+    sleep 1
   done
 fi
 
+# Options are applied in order: the ports must come after the config import
+options=(
+  -o import=/srv/rtorrent/.rtorrent.rc
+  -o "network.port_range.set=${PEER_PORT}-${PEER_PORT}"
+  -o "dht.port.set=${DHT_PORT}"
+  -b 0.0.0.0
+)
 
-VPN_IP=$(curl -4 ifconfig.me )
+PUBLIC_IP=$(curl -4 -fsS --max-time 10 --retry 5 --retry-all-errors ifconfig.me)
 
-echo "bind rtorrent on IP $VPN_IP"
+if [ -n "$PUBLIC_IP" ]; then
+  echo "announce rtorrent on IP $PUBLIC_IP"
+  options+=(-i "$PUBLIC_IP")
+else
+  echo "public IP not found, trackers will use the connexion address"
+fi
 
-/usr/bin/rtorrent -o import=/srv/rtorrent/.rtorrent.rc -b 0.0.0.0 -i $VPN_IP
+exec /usr/bin/rtorrent "${options[@]}"
