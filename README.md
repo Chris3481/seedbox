@@ -44,9 +44,7 @@ Mount your seedbox download folder on any Windows or Linux computer
 
 1) Clone the project : `git clone https://github.com/Chris3481/seedbox.git`
  
-2) Create your .env file : `cp .env.example .env`, then set at least :
-   - `FLOOD_ADMIN_USERNAME`, `FLOOD_ADMIN_PASSWORD`, `WEB_BROWSER_PASSWORD` and `SAMBA_PASSWORD`
-   - `BASE_PATH` and `DOWNLOAD_FOLDER_PATH`, if the project is not in `/home/pi/seedbox`
+2) Create your .env file : `cp .env.example .env`, then set `FLOOD_ADMIN_USERNAME`, `FLOOD_ADMIN_PASSWORD`, `WEB_BROWSER_PASSWORD` and `SAMBA_PASSWORD`
 
    Do not use spaces, quotes or backslashes in the values
 
@@ -93,6 +91,8 @@ Run `git pull && ./seedbox.sh update` to download the latest images and recreate
 
 Back up `.env`, `data` and `vpn` first.
 
+**BASE_PATH** has been removed: `data`, `logs` and `vpn` are always in the project folder. If your `BASE_PATH` was another folder, stop the services and move these three folders into the project before updating.
+
 **Jellyfin 12** only supports direct upgrades from 10.10.7 or later. With an older version, start `lscr.io/linuxserver/jellyfin:10.10.7` once on your data before updating. There is no way back without a backup.
 
 **File Browser, Samba and MiniDLNA** have been replaced. Set `WEB_BROWSER_PASSWORD` and `SAMBA_PASSWORD` in `.env`, create the file browser users again, and remove the old media server with `docker rm -f minidnla`.
@@ -122,6 +122,5 @@ Back up `.env`, `data` and `vpn` first.
 | WEB_BROWSER_PASSWORD   | Password of the file browser `admin` user, required         |              |
 | SAMBA_USERNAME         | Samba user name                                             |      seedbox |
 | SAMBA_PASSWORD         | Samba password, required                                    |              |
-| BASE_PATH              | Project base path                                           | /home/pi/seedbox |
-| DOWNLOAD_FOLDER_PATH   | Download folder path                                        | /home/pi/seedbox/downloads |
+| DOWNLOAD_FOLDER_PATH   | Download folder: absolute path, or path relative to the project starting with `./` | ./downloads |
 

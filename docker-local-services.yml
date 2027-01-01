@@ -19,8 +19,8 @@ services:
     secrets:
       - samba_password
     volumes:
-      - ${BASE_PATH}/data/samba:/data
-      - ${DOWNLOAD_FOLDER_PATH}:/mnt
+      - ./data/samba:/data
+      - ${DOWNLOAD_FOLDER_PATH:-./downloads}:/mnt
 
   ########################################################################
   # FileBrowser Quantum
@@ -41,8 +41,8 @@ services:
       - source: filebrowser
         target: /config.yaml
     volumes:
-      - ${BASE_PATH}/data/filebrowser-quantum:/home/filebrowser/data
-      - ${DOWNLOAD_FOLDER_PATH}:/srv
+      - ./data/filebrowser-quantum:/home/filebrowser/data
+      - ${DOWNLOAD_FOLDER_PATH:-./downloads}:/srv
 
 configs:
   samba:
