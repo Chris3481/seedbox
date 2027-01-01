@@ -1,4 +1,4 @@
-FROM debian:12
+FROM debian:13
 
 ARG USERNAME=rtorrent
 ARG USER_UID=1000

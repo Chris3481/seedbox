@@ -4,7 +4,7 @@ services:
   vpn:
     container_name: vpn
     restart: unless-stopped
-    image: qmcgaw/gluetun
+    image: qmcgaw/gluetun:v3.41.4
     cap_add:
       - NET_ADMIN
     devices:

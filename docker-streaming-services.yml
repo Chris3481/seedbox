@@ -5,7 +5,7 @@ services:
   # Jellyfin
   ########################################################################
   jellyfin:
-    image: lscr.io/linuxserver/jellyfin:latest
+    image: lscr.io/linuxserver/jellyfin:12.4ubu2604-ls66
     container_name: jellyfin
     environment:
       - PUID=${USER_ID}

@@ -54,6 +54,10 @@ The flood account is created on the first start, when `data/flood` is empty. Cha
 
 Run `git pull && ./seedbox.sh update` to download the latest images and recreate the containers
 
+Back up `.env`, `data` and `vpn` first.
+
+**Jellyfin 12** only supports direct upgrades from 10.10.7 or later. With an older version, start `lscr.io/linuxserver/jellyfin:10.10.7` once on your data before updating. There is no way back without a backup.
+
 
 ---
 
@@ -61,6 +65,7 @@ Run `git pull && ./seedbox.sh update` to download the latest images and recreate
 
 | Variable               | Description                                                 |      default |
 |------------------------|:------------------------------------------------------------|-------------:|
+| SEEDBOX_VERSION        | Tag of the flood and rtorrent images in prod mode           |       latest |
 | USER_ID                | Host user ID.<br> You can find if with the command `id -u`  |         1000 |
 | GROUP_ID               | Host group ID.<br> You can find if with the command `id -g` |         1000 |
 | TIMEZONE               | Your timezone.<br>                                          | Europe/Paris |
