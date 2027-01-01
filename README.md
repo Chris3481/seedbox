@@ -64,6 +64,8 @@ Back up `.env`, `data` and `vpn` first.
 
 **File Browser, Samba and MiniDLNA** have been replaced. Set `WEB_BROWSER_PASSWORD` and `SAMBA_PASSWORD` in `.env`, create the file browser users again, and remove the old media server with `docker rm -f minidnla`. Docker Compose 2.23.1 or later is required.
 
+**rTorrent 0.16** needs the configuration files and the image of the same release: update both together, and restore `data/rtorrent/sessions` from your backup to go back to 0.9.8.
+
 
 ---
 

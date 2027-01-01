@@ -8,14 +8,14 @@ method.insert = cfg.dht_session, private|const|string, (cat,(cfg.basedir), ".dht
 execute.throw = sh, -c, (cat, "mkdir -p " , (cfg.dht_session))
 
 ## UDP port to use for DHT (overridden by RTORRENT_DHT_PORT in start.sh)
-dht.port.set = 6882
+dht.override_port.set = 6882
 
 #protocol.pex.set = 1
 
 # adding new dht server
-schedule2 = dht_node, 30, 0, "dht.add_node=router.bittorrent.com:6881"
-schedule2 = dht_node, 30, 0, "dht.add_node=router.utorrent.com:6881"
-schedule2 = dht_node, 30, 0, "dht.add_node=dht.transmissionbt.com"
+schedule2 = dht_node_1, 30, 0, "dht.add_node=router.bittorrent.com:6881"
+schedule2 = dht_node_2, 30, 0, "dht.add_node=router.utorrent.com:6881"
+schedule2 = dht_node_3, 30, 0, "dht.add_node=dht.transmissionbt.com"
 
 ######################################################################
 ## Tracker-less torrent and UDP tracker support
