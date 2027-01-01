@@ -5,7 +5,7 @@ services:
   # Jellyfin
   ########################################################################
   jellyfin:
-    image: lscr.io/linuxserver/jellyfin:latest
+    image: lscr.io/linuxserver/jellyfin:12.4ubu2604-ls66
     container_name: jellyfin
     environment:
       - PUID=${USER_ID}
@@ -16,6 +16,6 @@ services:
       - ${BASE_PATH}/data/jellyfin:/config
       #- /path/to/tvseries:/data/tvshows
       - ${DOWNLOAD_FOLDER_PATH}:/data/movies
-    ports:
-      - 8096:8096
+    # the DLNA plugin needs the host network to be discovered, web UI on port 8096
+    network_mode: host
     restart: unless-stopped

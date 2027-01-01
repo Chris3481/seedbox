@@ -16,8 +16,8 @@ fi
 # Options are applied in order: the ports must come after the config import
 options=(
   -o import=/srv/rtorrent/.rtorrent.rc
-  -o "network.port_range.set=${PEER_PORT}-${PEER_PORT}"
-  -o "dht.port.set=${DHT_PORT}"
+  -o "network.listen.port.range.set=${PEER_PORT}-${PEER_PORT}"
+  -o "dht.override_port.set=${DHT_PORT}"
   -b 0.0.0.0
 )
 
@@ -30,4 +30,4 @@ else
   echo "public IP not found, trackers will use the connexion address"
 fi
 
-exec /usr/bin/rtorrent "${options[@]}"
+exec rtorrent "${options[@]}"

@@ -7,7 +7,7 @@ services:
 
   # the container will use published docker images
   flood-base-prod:
-    image: ghcr.io/chris3481/flood:latest
+    image: ghcr.io/chris3481/flood:${SEEDBOX_VERSION:-latest}
 
   # the container will build the images from local dockerfile
   flood-base-dev:
@@ -45,7 +45,7 @@ services:
 
   # the container will use published docker images
   rtorrent-base-prod:
-    image: ghcr.io/chris3481/rtorrent:latest
+    image: ghcr.io/chris3481/rtorrent:${SEEDBOX_VERSION:-latest}
 
   # the container will build the images from local dockerfile
   rtorrent-base-dev:

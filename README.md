@@ -24,11 +24,15 @@ A real self-hosted seedbox needs to guarantee anonymity. All services could use 
 
 #### **Web browser file explorer**
 
-Access download and share all your files over internet in a modern web browser UI based on [filebrowser](https://filebrowser.org/features)
+Access download and share all your files over internet in a modern web browser UI based on [FileBrowser Quantum](https://filebrowserquantum.com/)
 
-#### **UpNp media server**
+#### **Media server**
 
-Stream your content on you local network directly with VLC media player or with any device compatible with up the UpNp protocol
+Stream your content with [Jellyfin](https://jellyfin.org/) on `http://<server-ip>:8096`
+
+For TVs and players using DLNA / UPnP, install the **DLNA** plugin from the Jellyfin dashboard (Plugins > Catalog), then restart Jellyfin
+
+If the server is not discovered, empty the "Bind to local network address" field in the Jellyfin dashboard (Networking), then restart it
 
 #### **Samba file server**
 
@@ -54,6 +58,14 @@ The flood account is created on the first start, when `data/flood` is empty. Cha
 
 Run `git pull && ./seedbox.sh update` to download the latest images and recreate the containers
 
+Back up `.env`, `data` and `vpn` first.
+
+**Jellyfin 12** only supports direct upgrades from 10.10.7 or later. With an older version, start `lscr.io/linuxserver/jellyfin:10.10.7` once on your data before updating. There is no way back without a backup.
+
+**File Browser, Samba and MiniDLNA** have been replaced. Set `WEB_BROWSER_PASSWORD` and `SAMBA_PASSWORD` in `.env`, create the file browser users again, and remove the old media server with `docker rm -f minidnla`. Docker Compose 2.23.1 or later is required.
+
+**rTorrent 0.16** needs the configuration files and the image of the same release: update both together, and restore `data/rtorrent/sessions` from your backup to go back to 0.9.8.
+
 
 ---
 
@@ -61,6 +73,7 @@ Run `git pull && ./seedbox.sh update` to download the latest images and recreate
 
 | Variable               | Description                                                 |      default |
 |------------------------|:------------------------------------------------------------|-------------:|
+| SEEDBOX_VERSION        | Tag of the flood and rtorrent images in prod mode           |       latest |
 | USER_ID                | Host user ID.<br> You can find if with the command `id -u`  |         1000 |
 | GROUP_ID               | Host group ID.<br> You can find if with the command `id -g` |         1000 |
 | TIMEZONE               | Your timezone.<br>                                          | Europe/Paris |
@@ -72,6 +85,9 @@ Run `git pull && ./seedbox.sh update` to download the latest images and recreate
 | RTORRENT_PEER_PORT     | Rtorrent port used for peer connexions                      |        50000 |
 | RTORRENT_DHT_PORT      | Rtorrent port used for DHT                                  |         6882 |
 | WEB_BROWSER_PORT       | Port to access web file browser                             |         8080 |
+| WEB_BROWSER_PASSWORD   | Password of the file browser `admin` user, required         |              |
+| SAMBA_USERNAME         | Samba user name                                             |      seedbox |
+| SAMBA_PASSWORD         | Samba password, required                                    |              |
 | BASE_PATH              | Project base path                                           |              |
 | DOWNLOAD_FOLDER_PATH   | Download folder path                                        |              |
 
