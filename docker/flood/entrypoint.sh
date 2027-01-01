@@ -6,6 +6,8 @@ FLOOD_URL="http://127.0.0.1:3000"
 RTORRENT_HOST="rtorrent"
 RUN_DIR="/data/flood"
 DOWNLOAD_PATH="/srv/rtorrent/download"
+# Second mount of the download folder, only used to show its disk usage
+DISK_USAGE_PATH="/download"
 
 prepare_folders() {
   echo "Create folders if not exists"
@@ -56,6 +58,25 @@ register_first_user() {
       --data-binary @-
 }
 
+# Show the disk usage of the download folder, hidden by default in Flood.
+# A failure, such as a password changed in Flood, must not prevent it from starting.
+show_disk_usage() {
+  cookies=$(mktemp)
+
+  if jq -n '{username: env.FLOOD_ADMIN_USERNAME, password: env.FLOOD_ADMIN_PASSWORD}' \
+      | curl -sS --fail -o /dev/null -c "$cookies" -XPOST "$FLOOD_URL/api/auth/authenticate" \
+        -H 'Content-Type: application/json' --data-binary @- \
+    && jq -n --arg path "$DISK_USAGE_PATH" '{mountPoints: [$path]}' \
+      | curl -sS --fail -o /dev/null -b "$cookies" -XPATCH "$FLOOD_URL/api/settings" \
+        -H 'Content-Type: application/json' --data-binary @-; then
+    echo "Disk usage shown for $DISK_USAGE_PATH"
+  else
+    echo "Warning: could not show the disk usage of $DISK_USAGE_PATH in Flood." >&2
+  fi
+
+  rm -f "$cookies"
+}
+
 # Flood lets anybody register the first account while its database is empty,
 # so it only listens on the loopback interface until an account exists.
 ensure_user_exists() {
@@ -67,6 +88,8 @@ ensure_user_exists() {
   if [ "$(echo "$status" | jq -r '.initialUser')" == "true" ]; then
     register_first_user
   fi
+
+  show_disk_usage
 
   kill "$flood_pid"
   wait "$flood_pid" || true

@@ -25,6 +25,9 @@ services:
     volumes:
       - ${BASE_PATH}/data/flood:/data/flood
       - ${DOWNLOAD_FOLDER_PATH}:/srv/rtorrent/download
+      # Flood lists the disks with "df", which only keeps the shortest path of each disk:
+      # this one makes the disk of the download folder visible
+      - ${DOWNLOAD_FOLDER_PATH}:/download:ro
 
   flood-vpn:
     extends:
