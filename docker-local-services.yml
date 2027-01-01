@@ -5,71 +5,73 @@ services:
   # Samba
   ########################################################################
   samba:
-    image: dperson/samba:armhf
+    image: crazymax/samba:4.23.15
     container_name: samba
+    restart: unless-stopped
     environment:
       TZ: ${TIMEZONE}
-      USERID: ${USER_ID}
-      GROUPID: ${GROUP_ID}
-      # advertise shares, default: true, or false (open ports 137, 138)
-      NMBD: "true"
-      WORKGROUP: "WORKGROUP"
-      # add a single share. If you need more, use command instead of environment
-      # required arg: "<name>;</path>"
-      # <share_name>;
-      # <path_to_share>;
-      # [browsable] default:'yes' or 'no';
-      # [read_only] default:'yes' or 'no';
-      # [guest]: default: 'yes' or 'no';
-      # [users]: default: 'all' or list of allowed users;
-      # [admins] default: 'none' or list of admin users;
-      # [writelist] default: 'none' or list of users that can write to read-only share;
-      # [comment] default: 'none' or description of share
-      SHARE: "raspberry;/mnt;yes;no;yes;all;'none';'none';'Raspberry'"
+      CONFIG_FILE: /config.yml
     ports:
-      - "137:137/udp" # required to advertise shares (NMBD)
-      - "138:138/udp" # required to advertise shares (NMBD)
-      - "139:139/tcp" # default smb port
-      - "445:445/tcp" # default smb port
-    read_only: true
-    tmpfs:
-      - /tmp
-    restart: unless-stopped
-    stdin_open: true
-    tty: true
+      - "445:445/tcp"
+    configs:
+      - source: samba
+        target: /config.yml
+    secrets:
+      - samba_password
     volumes:
-     # - /home/pi/seedbox/docker/samba/smb.conf:/etc/samba/smb.conf
-      - ${DOWNLOAD_FOLDER_PATH}:/mnt:z
-    # command: '-s "usbhub;/mnt;yes;no;yes;" -p' # USB Hub should have access to anyone for anything
-    #command: '-s "usbhub;/mnt" -s "Bobs Volume;/mnt2;yes;no;no;bob" -u "bob;bobspasswd"'
+      - ${BASE_PATH}/data/samba:/data
+      - ${DOWNLOAD_FOLDER_PATH}:/mnt
 
   ########################################################################
-  # minidlna
-  ########################################################################
-  minidlna:
-    container_name: minidnla
-    restart: unless-stopped
-    image: cytomich/rpi-docker-minidlna
-    volumes:
-      - ${DOWNLOAD_FOLDER_PATH}:/media:z
-    environment:
-      - MINIDLNA_MEDIA_DIR=/media
-      - MINIDLNA_PORT=8200
-      - MINIDLNA_FRIENDLY_NAME=Raspberry
-    network_mode: "host"
-
-  ########################################################################
-  # filebrowser
+  # FileBrowser Quantum
   ########################################################################
   filebrowser:
+    image: gtstef/filebrowser:2.1.1-stable-slim
     container_name: filebrowser
     restart: unless-stopped
-    image: filebrowser/filebrowser
+    user: ${USER_ID}:${GROUP_ID}
+    environment:
+      TZ: ${TIMEZONE}
+      FILEBROWSER_CONFIG: /config.yaml
+      # password of the "admin" user, applied on every start
+      FILEBROWSER_ADMIN_PASSWORD: ${WEB_BROWSER_PASSWORD:-}
     ports:
       - "${WEB_BROWSER_PORT:-8080}:80"
+    configs:
+      - source: filebrowser
+        target: /config.yaml
     volumes:
-      - ${BASE_PATH}/data/filebrowser/data:/data
-      - ${BASE_PATH}/data/filebrowser/config:/config
-      - ${DOWNLOAD_FOLDER_PATH}/:/srv
-    environment:
-      - FB_BASEURL=${DOWNLOAD_FOLDER_PATH}
+      - ${BASE_PATH}/data/filebrowser-quantum:/home/filebrowser/data
+      - ${DOWNLOAD_FOLDER_PATH}:/srv
+
+configs:
+  samba:
+    content: |
+      auth:
+        - user: ${SAMBA_USERNAME:-seedbox}
+          group: seedbox
+          uid: ${USER_ID}
+          gid: ${GROUP_ID}
+          password_file: /run/secrets/samba_password
+      share:
+        - name: raspberry
+          path: /mnt
+          browsable: yes
+          readonly: no
+          guestok: no
+          validusers: ${SAMBA_USERNAME:-seedbox}
+          writelist: ${SAMBA_USERNAME:-seedbox}
+          veto: no
+
+  filebrowser:
+    content: |
+      server:
+        cacheDir: /home/filebrowser/data/tmp
+        sources:
+          - path: /srv
+            config:
+              defaultEnabled: true
+
+secrets:
+  samba_password:
+    environment: SAMBA_PASSWORD

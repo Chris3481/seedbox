@@ -24,11 +24,15 @@ A real self-hosted seedbox needs to guarantee anonymity. All services could use 
 
 #### **Web browser file explorer**
 
-Access download and share all your files over internet in a modern web browser UI based on [filebrowser](https://filebrowser.org/features)
+Access download and share all your files over internet in a modern web browser UI based on [FileBrowser Quantum](https://filebrowserquantum.com/)
 
-#### **UpNp media server**
+#### **Media server**
 
-Stream your content on you local network directly with VLC media player or with any device compatible with up the UpNp protocol
+Stream your content with [Jellyfin](https://jellyfin.org/) on `http://<server-ip>:8096`
+
+For TVs and players using DLNA / UPnP, install the **DLNA** plugin from the Jellyfin dashboard (Plugins > Catalog), then restart Jellyfin
+
+If the server is not discovered, empty the "Bind to local network address" field in the Jellyfin dashboard (Networking), then restart it
 
 #### **Samba file server**
 
@@ -58,6 +62,8 @@ Back up `.env`, `data` and `vpn` first.
 
 **Jellyfin 12** only supports direct upgrades from 10.10.7 or later. With an older version, start `lscr.io/linuxserver/jellyfin:10.10.7` once on your data before updating. There is no way back without a backup.
 
+**File Browser, Samba and MiniDLNA** have been replaced. Set `WEB_BROWSER_PASSWORD` and `SAMBA_PASSWORD` in `.env`, create the file browser users again, and remove the old media server with `docker rm -f minidnla`. Docker Compose 2.23.1 or later is required.
+
 
 ---
 
@@ -77,6 +83,9 @@ Back up `.env`, `data` and `vpn` first.
 | RTORRENT_PEER_PORT     | Rtorrent port used for peer connexions                      |        50000 |
 | RTORRENT_DHT_PORT      | Rtorrent port used for DHT                                  |         6882 |
 | WEB_BROWSER_PORT       | Port to access web file browser                             |         8080 |
+| WEB_BROWSER_PASSWORD   | Password of the file browser `admin` user, required         |              |
+| SAMBA_USERNAME         | Samba user name                                             |      seedbox |
+| SAMBA_PASSWORD         | Samba password, required                                    |              |
 | BASE_PATH              | Project base path                                           |              |
 | DOWNLOAD_FOLDER_PATH   | Download folder path                                        |              |
 

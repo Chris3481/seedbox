@@ -16,6 +16,6 @@ services:
       - ${BASE_PATH}/data/jellyfin:/config
       #- /path/to/tvseries:/data/tvshows
       - ${DOWNLOAD_FOLDER_PATH}:/data/movies
-    ports:
-      - 8096:8096
+    # the DLNA plugin needs the host network to be discovered, web UI on port 8096
+    network_mode: host
     restart: unless-stopped

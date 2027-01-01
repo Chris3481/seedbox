@@ -63,6 +63,8 @@ function run() {
 
   command=$(get_docker_compose_command);
 
+  check_passwords "$containers";
+
   eval "${command} up -d ${containers}";
 }
 
@@ -109,6 +111,8 @@ function update() {
 
   command=$(get_docker_compose_command);
 
+  check_passwords "$containers";
+
   eval "${command} pull --ignore-buildable ${containers} && ${command} up -d --build ${containers}";
 }
 
@@ -146,7 +150,7 @@ function get_containers() {
   fi
 
   VPN_CONTAINERS='vpn';
-  MEDIA_CONTAINERS='samba minidlna filebrowser';
+  MEDIA_CONTAINERS='samba filebrowser';
   STREAMING_CONTAINERS='jellyfin';
   SEEDBOX_VPN_CONTAINERS="flood-vpn $TORRENT_CLIENT-vpn";
   SEEDBOX_STANDALONE_CONTAINERS="flood-standalone $TORRENT_CLIENT-standalone";
@@ -206,33 +210,59 @@ function get_containers() {
 
 function get_docker_compose_command() {
 
+  if docker compose version &> /dev/null
+  then
+      echo "docker compose"
+      exit
+  fi
+
   if command -v docker-compose &> /dev/null
   then
       echo "docker-compose"
       exit
   fi
 
-  if docker compose version &> /dev/null
-    then
-        echo "docker compose"
-        exit
-    fi
-
   echo "docker compose is not installed" >&2;
 
   exit 1;
 }
 
+# The file sharing services must not start without a password
+function check_passwords() {
+
+  if [[ " $1 " =~ " samba " && -z "$SAMBA_PASSWORD" ]]; then
+    echo "SAMBA_PASSWORD must be set in .env" >&2
+    exit 1;
+  fi
+
+  if [[ " $1 " =~ " filebrowser " && ( -z "$WEB_BROWSER_PASSWORD" || "$WEB_BROWSER_PASSWORD" == "admin" ) ]]; then
+    echo "WEB_BROWSER_PASSWORD must be set in .env, and not be \"admin\"" >&2
+    exit 1;
+  fi
+}
+
 function init_folders() {
 
   mkdir -p ${BASE_PATH}/data
-  mkdir -p ${BASE_PATH}/data/filebrowser/config
-  mkdir -p ${BASE_PATH}/data/filebrowser/data
+  mkdir -p ${BASE_PATH}/data/filebrowser-quantum
+  mkdir -p ${BASE_PATH}/data/samba
+  mkdir -p ${BASE_PATH}/data/jellyfin
   mkdir -p ${BASE_PATH}/data/flood
   mkdir -p ${BASE_PATH}/data/rtorrent/sessions
   mkdir -p ${BASE_PATH}/logs
   mkdir -p ${BASE_PATH}/vpn
   mkdir -p ${DOWNLOAD_FOLDER_PATH}
+
+  # Without this file, the jellyfin image only binds "::", which hides the DLNA server
+  if [[ ! -f "${BASE_PATH}/data/jellyfin/network.xml" ]]; then
+    cat > "${BASE_PATH}/data/jellyfin/network.xml" <<EOF
+<?xml version="1.0" encoding="utf-8"?>
+<NetworkConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <EnableIPv6>true</EnableIPv6>
+  <LocalNetworkAddresses />
+</NetworkConfiguration>
+EOF
+  fi
 }
 
 
