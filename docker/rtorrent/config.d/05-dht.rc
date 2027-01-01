@@ -13,9 +13,9 @@ dht.override_port.set = 6882
 #protocol.pex.set = 1
 
 # adding new dht server
-schedule2 = dht_node_1, 30, 0, "dht.add_node=router.bittorrent.com:6881"
-schedule2 = dht_node_2, 30, 0, "dht.add_node=router.utorrent.com:6881"
-schedule2 = dht_node_3, 30, 0, "dht.add_node=dht.transmissionbt.com"
+schedule = dht_node_1, 30, 0, "dht.add_node=router.bittorrent.com:6881"
+schedule = dht_node_2, 30, 0, "dht.add_node=router.utorrent.com:6881"
+schedule = dht_node_3, 30, 0, "dht.add_node=dht.transmissionbt.com"
 
 ######################################################################
 ## Tracker-less torrent and UDP tracker support
