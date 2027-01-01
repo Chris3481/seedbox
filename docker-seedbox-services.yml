@@ -23,11 +23,11 @@ services:
       - FLOOD_ADMIN_USERNAME=${FLOOD_ADMIN_USERNAME}
       - FLOOD_ADMIN_PASSWORD=${FLOOD_ADMIN_PASSWORD}
     volumes:
-      - ${BASE_PATH}/data/flood:/data/flood
-      - ${DOWNLOAD_FOLDER_PATH}:/srv/rtorrent/download
+      - ./data/flood:/data/flood
+      - ${DOWNLOAD_FOLDER_PATH:-./downloads}:/srv/rtorrent/download
       # Flood lists the disks with "df", which only keeps the shortest path of each disk:
       # this one makes the disk of the download folder visible
-      - ${DOWNLOAD_FOLDER_PATH}:/download:ro
+      - ${DOWNLOAD_FOLDER_PATH:-./downloads}:/download:ro
 
   flood-vpn:
     extends:
@@ -65,10 +65,10 @@ services:
       - RTORRENT_PEER_PORT=${RTORRENT_PEER_PORT}
       - RTORRENT_DHT_PORT=${RTORRENT_DHT_PORT}
     volumes:
-      - ${BASE_PATH}/docker/rtorrent/config.d:/srv/rtorrent/config.d
-      - ${DOWNLOAD_FOLDER_PATH}:/srv/rtorrent/download
-      - ${BASE_PATH}/logs:/srv/rtorrent/log
-      - ${BASE_PATH}/data/rtorrent/sessions:/srv/rtorrent/.session
+      - ./docker/rtorrent/config.d:/srv/rtorrent/config.d
+      - ${DOWNLOAD_FOLDER_PATH:-./downloads}:/srv/rtorrent/download
+      - ./logs:/srv/rtorrent/log
+      - ./data/rtorrent/sessions:/srv/rtorrent/.session
 
   rtorrent-vpn:
     extends:

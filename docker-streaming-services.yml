@@ -13,9 +13,9 @@ services:
       - TZ=${TIMEZONE}
       #- JELLYFIN_PublishedServerUrl=192.168.0.5 #optional
     volumes:
-      - ${BASE_PATH}/data/jellyfin:/config
+      - ./data/jellyfin:/config
       #- /path/to/tvseries:/data/tvshows
-      - ${DOWNLOAD_FOLDER_PATH}:/data/movies
+      - ${DOWNLOAD_FOLDER_PATH:-./downloads}:/data/movies
     # the DLNA plugin needs the host network to be discovered, web UI on port 8096
     network_mode: host
     restart: unless-stopped

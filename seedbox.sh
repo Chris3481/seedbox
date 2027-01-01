@@ -3,6 +3,9 @@
 # exit when any command fails
 set -e
 
+# The paths are relative to the project folder
+cd "$(dirname "$(readlink -f "$0")")"
+
 # Export env vars
 export $(grep -v '^#' .env | xargs)
 
@@ -243,19 +246,19 @@ function check_passwords() {
 
 function init_folders() {
 
-  mkdir -p ${BASE_PATH}/data
-  mkdir -p ${BASE_PATH}/data/filebrowser-quantum
-  mkdir -p ${BASE_PATH}/data/samba
-  mkdir -p ${BASE_PATH}/data/jellyfin
-  mkdir -p ${BASE_PATH}/data/flood
-  mkdir -p ${BASE_PATH}/data/rtorrent/sessions
-  mkdir -p ${BASE_PATH}/logs
-  mkdir -p ${BASE_PATH}/vpn
-  mkdir -p ${DOWNLOAD_FOLDER_PATH}
+  mkdir -p data
+  mkdir -p data/filebrowser-quantum
+  mkdir -p data/samba
+  mkdir -p data/jellyfin
+  mkdir -p data/flood
+  mkdir -p data/rtorrent/sessions
+  mkdir -p logs
+  mkdir -p vpn
+  mkdir -p "${DOWNLOAD_FOLDER_PATH:-./downloads}"
 
   # Without this file, the jellyfin image only binds "::", which hides the DLNA server
-  if [[ ! -f "${BASE_PATH}/data/jellyfin/network.xml" ]]; then
-    cat > "${BASE_PATH}/data/jellyfin/network.xml" <<EOF
+  if [[ ! -f "data/jellyfin/network.xml" ]]; then
+    cat > "data/jellyfin/network.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <NetworkConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <EnableIPv6>true</EnableIPv6>
