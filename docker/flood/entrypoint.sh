@@ -3,7 +3,7 @@
 set -e
 
 FLOOD_URL="http://127.0.0.1:3000"
-RTORRENT_HOST="rtorrent-standalone"
+RTORRENT_HOST="rtorrent"
 RUN_DIR="/data/flood"
 DOWNLOAD_PATH="/srv/rtorrent/download"
 

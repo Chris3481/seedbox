@@ -7,8 +7,8 @@ dht.mode.set = on
 method.insert = cfg.dht_session, private|const|string, (cat,(cfg.basedir), ".dht_session/")
 execute.throw = sh, -c, (cat, "mkdir -p " , (cfg.dht_session))
 
-## UDP port to use for DHT.
-dht.port.set = 6881
+## UDP port to use for DHT (overridden by RTORRENT_DHT_PORT in start.sh)
+dht.port.set = 6882
 
 #protocol.pex.set = 1
 

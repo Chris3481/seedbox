@@ -8,7 +8,7 @@ export $(grep -v '^#' .env | xargs)
 
 # Define existing services we can run
 allowed_services=("all" "vpn" "seedbox" "media" "streaming")
-allowed_torrent_clients=("rtorrent" "qbittorrent")
+allowed_torrent_clients=("rtorrent")
 
 function boot() {
 
@@ -37,6 +37,11 @@ function boot() {
       logs $services
       ;;
 
+    update)
+      services=$2;
+      update $services
+      ;;
+
     *)
       help
       ;;
@@ -52,7 +57,7 @@ function run() {
     services='all';
   fi
 
-  $(validate_services $services);
+  validate_services $services;
 
   containers=$(get_containers $services);
 
@@ -68,7 +73,7 @@ function stop() {
     services='all';
   fi
 
-  $(validate_services $services);
+  validate_services $services;
 
   containers=$(get_containers $services);
 
@@ -89,6 +94,24 @@ function logs() {
 }
 
 
+# Download or build the latest images, then recreate the containers
+function update() {
+
+  init_folders;
+
+  if [[ $services == '' ]]; then
+    services='all';
+  fi
+
+  validate_services $services;
+
+  containers=$(get_containers $services);
+
+  command=$(get_docker_compose_command);
+
+  eval "${command} pull --ignore-buildable ${containers} && ${command} up -d --build ${containers}";
+}
+
  # Check if services is exists
 function validate_services() {
 
@@ -97,7 +120,7 @@ function validate_services() {
   for service in $services_arr
   do
     if [[ ! " ${allowed_services[*]} " =~ " ${service} " ]]; then
-        echo "Unknown service [$service]"
+        echo "Unknown service [$service]" >&2
         exit 1;
     fi
   done
@@ -118,7 +141,7 @@ function get_containers() {
 
   # Check if torrent client exists
   if [[ ! " ${allowed_torrent_clients[*]} " =~ " $TORRENT_CLIENT " ]]; then
-      echo "Unknown torrent client [$TORRENT_CLIENT]"
+      echo "Unknown torrent client [$TORRENT_CLIENT]" >&2
       exit 1;
   fi
 
@@ -136,17 +159,17 @@ function get_containers() {
   do
     # Check if services is exists
     if [[ ! " ${allowed_services[*]} " =~ " ${service} " ]]; then
-        echo "Unknown service [$service]"
-        exit;
+        echo "Unknown service [$service]" >&2
+        exit 1;
     fi
 
     # Map service to docker-compose file
-    if [[ $services == 'all' ]]; then
+    if [[ $service == 'all' ]]; then
 
       if [[ $ENABLE_VPN == 'true' ]]; then
         CONTAINERS="${CONTAINERS} ${VPN_CONTAINERS} ${SEEDBOX_VPN_CONTAINERS} ${MEDIA_CONTAINERS} ${STREAMING_CONTAINERS}"
       else
-        CONTAINERS="${CONTAINERS} ${SEEDBOX_STANDALONE_CONTAINERS} ${MEDIA_CONTAINERS}"
+        CONTAINERS="${CONTAINERS} ${SEEDBOX_STANDALONE_CONTAINERS} ${MEDIA_CONTAINERS} ${STREAMING_CONTAINERS}"
       fi
     fi
 
@@ -172,6 +195,12 @@ function get_containers() {
         fi
   done
 
+  # Without any container name, docker compose would act on every service
+  if [[ -z "${CONTAINERS// }" ]]; then
+    echo "Nothing to do for [$1] (ENABLE_VPN=$ENABLE_VPN)" >&2
+    exit 1;
+  fi
+
   echo $CONTAINERS;
 }
 
@@ -183,13 +212,13 @@ function get_docker_compose_command() {
       exit
   fi
 
-  if command -v docker compose &> /dev/null
+  if docker compose version &> /dev/null
     then
         echo "docker compose"
         exit
     fi
 
-  echo "docker compose is not installed";
+  echo "docker compose is not installed" >&2;
 
   exit 1;
 }
@@ -197,7 +226,9 @@ function get_docker_compose_command() {
 function init_folders() {
 
   mkdir -p ${BASE_PATH}/data
-  mkdir -p ${BASE_PATH}/data/filebrowser
+  mkdir -p ${BASE_PATH}/data/filebrowser/config
+  mkdir -p ${BASE_PATH}/data/filebrowser/data
+  mkdir -p ${BASE_PATH}/data/flood
   mkdir -p ${BASE_PATH}/data/rtorrent/sessions
   mkdir -p ${BASE_PATH}/logs
   mkdir -p ${BASE_PATH}/vpn
@@ -214,9 +245,11 @@ cat <<EOF
 
   Syntax: seedbox [...option]
   options :
-    run     [all|vpn|seedbox|local|streaming]      Run services         | comma separated list of services
-    stop    [all|vpn|seedbox|local|streaming]      Stop all services    | comma separated list of services
-    restart [all|vpn|seedbox|local|streaming]      Restart all services | comma separated list of services
+    run     [all|vpn|seedbox|media|streaming]      Run services         | comma separated list of services
+    stop    [all|vpn|seedbox|media|streaming]      Stop all services    | comma separated list of services
+    restart [all|vpn|seedbox|media|streaming]      Restart all services | comma separated list of services
+    update  [all|vpn|seedbox|media|streaming]      Update images        | comma separated list of services
+    logs    [all|vpn|seedbox|media|streaming]      Follow logs          | comma separated list of services
 
 EOF
 }
