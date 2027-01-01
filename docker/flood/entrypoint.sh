@@ -1,82 +1,79 @@
 #!/bin/bash
 
-# Function to start Flood
-start_flood() {
-  echo "ensure correct permissions"
-  chown -R "$USER_UID":"$USER_GID" /data
+set -e
 
+FLOOD_URL="http://127.0.0.1:3000"
+RTORRENT_HOST="rtorrent-standalone"
+RUN_DIR="/data/flood"
+DOWNLOAD_PATH="/srv/rtorrent/download"
+
+prepare_folders() {
   echo "Create folders if not exists"
-  mkdir -p /srv/rtorrent/download/series
-  mkdir -p /srv/rtorrent/download/films
-  chown -R "$USER_UID":"$USER_GID" /srv/rtorrent/download/series
-  chown -R "$USER_UID":"$USER_GID" /srv/rtorrent/download/films
+  mkdir -p "$RUN_DIR" "$DOWNLOAD_PATH/series" "$DOWNLOAD_PATH/films"
 
-  echo "Starting Flood..."
-  npx --prefix /data/flood/ flood start -h 0.0.0.0 -d /data/flood --awllowedpath /srv/rtorrent/download &
-  echo "Waiting for Flood to start..."
-  sleep 30
+  echo "Ensure correct permissions"
+  chown -R "$USER_UID":"$USER_GID" /data "$DOWNLOAD_PATH/series" "$DOWNLOAD_PATH/films"
 }
 
-# Function for authentication and retrieving JWT
-authenticate_flood() {
+# Print the authentication status once the API answers.
+# "initialUser" is true as long as no account exists.
+wait_for_flood() {
+  for _ in $(seq 1 60); do
+    if curl -s "$FLOOD_URL/api/auth/verify"; then
+      return 0
+    fi
+    sleep 1
+  done
 
-  JWT=$(curl -i -XPOST http://127.0.0.1:3000/api/auth/authenticate \
-      -H 'Content-Type: application/json' \
-      -d '{"username":"admin", "password":"dcb983c9-1dcd-4396-998c-891931ec252b"}' \
-      | grep set-cookie \
-      | grep -o 'jwt[^;]*')
-
-  if [ -z "$JWT" ]; then
-    echo "Error: Unable to retrieve JWT."
-    exit 1
-  fi
-
-  # Return the JWT token
-  echo "$JWT"
+  echo "Error: Flood did not start." >&2
+  return 1
 }
 
-# Function to create a new user via API, using the environment variables from .env
-create_user() {
-  # Get the JWT by calling authenticate_flood
-  JWT=$(authenticate_flood)
-
-  echo "JWT token: $JWT"
-
-  # Check if the necessary environment variables are set
+register_first_user() {
   if [ -z "$FLOOD_ADMIN_USERNAME" ] || [ -z "$FLOOD_ADMIN_PASSWORD" ]; then
-    echo "Error: FLOOD_ADMIN_USERNAME and FLOOD_ADMIN_PASSWORD must be set in .env."
-    exit 1
+    echo "Error: FLOOD_ADMIN_USERNAME and FLOOD_ADMIN_PASSWORD must be set in .env." >&2
+    return 1
   fi
 
-  echo "Creating a new user with username: $FLOOD_ADMIN_USERNAME"
+  echo "Creating the first user: $FLOOD_ADMIN_USERNAME"
 
-  # Create the JSON payload while escaping any special characters
-  json_payload=$(jq -n \
-    --arg username "$FLOOD_ADMIN_USERNAME" \
-    --arg password "$FLOOD_ADMIN_PASSWORD" \
+  # jq escapes special characters, and stdin keeps the password out of the process list
+  jq -n \
+    --arg host "$RTORRENT_HOST" \
     '{
-      username: $username,
-      password: $password,
+      username: env.FLOOD_ADMIN_USERNAME,
+      password: env.FLOOD_ADMIN_PASSWORD,
       client: {
         client: "rTorrent",
         type: "tcp",
         version: 1,
-        host: "rtorrent-standalone",
+        host: $host,
         port: 16891
       },
       level: 10
-    }')
-
-  # Send the POST request with the JSON payload
-  curl -XPOST http://127.0.0.1:3000/api/auth/register \
+    }' | curl -sS --fail-with-body -o /dev/null -XPOST "$FLOOD_URL/api/auth/register?cookie=false" \
       -H 'Content-Type: application/json' \
-      -H "cookie: $JWT" \
-      -d "$json_payload"
+      --data-binary @-
 }
 
-# Main
-start_flood
-create_user
+# Flood lets anybody register the first account while its database is empty,
+# so it only listens on the loopback interface until an account exists.
+ensure_user_exists() {
+  flood --host 127.0.0.1 --port 3000 --rundir "$RUN_DIR" --allowedpath "$DOWNLOAD_PATH" &
+  flood_pid=$!
 
-# Keep the Flood process active in the foreground
-wait
+  status=$(wait_for_flood)
+
+  if [ "$(echo "$status" | jq -r '.initialUser')" == "true" ]; then
+    register_first_user
+  fi
+
+  kill "$flood_pid"
+  wait "$flood_pid" || true
+}
+
+prepare_folders
+ensure_user_exists
+
+echo "Starting Flood..."
+exec flood --host 0.0.0.0 --port 3000 --rundir "$RUN_DIR" --allowedpath "$DOWNLOAD_PATH"

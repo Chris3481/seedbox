@@ -15,7 +15,6 @@ services:
       # Flood
       - ${FLOOD_PORT}:${FLOOD_PORT}
       # rtorrent
-      - "16891:16891"
       - ${RTORRENT_PEER_PORT}:${RTORRENT_PEER_PORT}
       - ${RTORRENT_DHT_PORT}:${RTORRENT_DHT_PORT}
       # qBittorrent
@@ -26,6 +25,6 @@ services:
       - VPN_SERVICE_PROVIDER=custom
       - OPENVPN_CUSTOM_CONFIG=/gluetun/raspberry.ovpn
       - FIREWALL=on
-      - FIREWALL_VPN_INPUT_PORTS=3000,${RTORRENT_PEER_PORT},${RTORRENT_DHT_PORT},${QBITTOTTENT_PEER_PORT}
+      - FIREWALL_VPN_INPUT_PORTS=${RTORRENT_PEER_PORT},${RTORRENT_DHT_PORT},${QBITTOTTENT_PEER_PORT}
       - FIREWALL_DEBUG=on
       - TZ=${TIMEZONE}

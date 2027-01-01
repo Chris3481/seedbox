@@ -74,7 +74,6 @@ services:
     extends:
       service: rtorrent-base
     ports:
-      - "16891:16891"
       - ${RTORRENT_DHT_PORT}:${RTORRENT_DHT_PORT}
       - ${RTORRENT_PEER_PORT}:${RTORRENT_PEER_PORT}
     networks:
